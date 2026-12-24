@@ -24,7 +24,6 @@ export default async function handler(req, res) {
 
     const total = data.length;
     const qualifiedCount = data.filter((row) => row.qualified === true).length;
-    const bookedCount = data.filter((row) => row.outcome === 'booked').length;
     const durations = data
       .map((row) => row.duration_seconds)
       .filter((duration) => typeof duration === 'number' && duration > 0);
@@ -35,7 +34,7 @@ export default async function handler(req, res) {
     const outcomeBreakdown = Object.create(null);
     const objectionBreakdown = Object.create(null);
     for (const row of data) {
-      const outcome = row.outcome || 'unknown';
+      const outcome = row.outcome?.trim().toLowerCase().replace(/\s+/g, '_') || 'unknown';
       outcomeBreakdown[outcome] = (outcomeBreakdown[outcome] || 0) + 1;
       if (row.objection_type) {
         objectionBreakdown[row.objection_type] = (objectionBreakdown[row.objection_type] || 0) + 1;
@@ -46,7 +45,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
       total_calls: total,
       qualified_rate: total ? qualifiedCount / total : 0,
-      booking_rate: total ? bookedCount / total : 0,
+      booking_rate: total ? (outcomeBreakdown.booked ?? 0) / total : 0,
       avg_duration_seconds: avgDuration,
       outcome_breakdown: outcomeBreakdown,
       objection_breakdown: objectionBreakdown,
