@@ -82,8 +82,7 @@ framework, no build step.
 | Booked calls | 2 |
 | Avg call duration | 2 minutes 44 seconds |
 
-Live, current numbers are always visible on the [dashboard](https://your-project.vercel.app/dashboard.html)
-itself rather than frozen here.
+These demo totals were published on September 4, 2026. The [dashboard](https://vapi-solar-webhook.vercel.app/dashboard.html) shows current aggregates when available and uses these published totals as a fallback.
 
 ---
 

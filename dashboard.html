@@ -196,18 +196,39 @@
   </header>
 
   <main class="wrap" id="main-content">
-    <p class="eyebrow">Not a mockup</p>
     <h1>Live call metrics</h1>
-    <p class="lede">Every number below comes from actual calls to the demo number — nothing here is staged or hardcoded.</p>
-    <p class="updated" id="updated" aria-live="polite"><span class="dot"></span> Loading…</p>
+    <p class="lede">Aggregate qualification, booking, and duration metrics for the public voice demo.</p>
+    <p class="updated" id="updated" role="status">Connecting to live metrics…</p>
 
-    <div id="content"></div>
+    <div id="content" hidden></div>
+
+    <section id="snapshot" aria-labelledby="snapshot-heading">
+      <h2 class="section-title" id="snapshot-heading">Published demo snapshot · September 4, 2026</h2>
+      <div class="stat-grid">
+        <div class="stat-card"><p class="stat-value">59</p><p class="stat-label">Total calls</p></div>
+        <div class="stat-card"><p class="stat-value">6</p><p class="stat-label">Qualified calls</p></div>
+        <div class="stat-card"><p class="stat-value">2</p><p class="stat-label">Test bookings</p></div>
+        <div class="stat-card"><p class="stat-value">2m 44s</p><p class="stat-label">Avg call duration</p></div>
+      </div>
+      <p class="lede">Booking tests use stubbed calendar slots.</p>
+      <a class="back-link" href="https://github.com/rehandesign35/vapi-solar-webhook/blob/4abbaf45b5b9c118b137fe7358c2852a6db018e9/README.md#real-metrics">View the published results</a>
+    </section>
   </main>
 
 <script>
 (function(){
   var updatedEl = document.getElementById('updated');
   var contentEl = document.getElementById('content');
+
+  var snapshotEl = document.getElementById('snapshot');
+  var hasLiveData = false;
+  var isLoading = false;
+
+  function escapeText(text){
+    return text.replace(/[&<>"']/g, function(character){
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character];
+    });
+  }
 
   function pct(n){ return Math.round((n || 0) * 100) + '%'; }
 
@@ -233,7 +254,7 @@
       return '' +
         '<div class="bar-row">' +
           '<div class="bar-top">' +
-            '<span class="bar-name">' + humanize(key) + '</span>' +
+            '<span class="bar-name">' + escapeText(humanize(key)) + '</span>' +
             '<span class="bar-count">' + count + '</span>' +
           '</div>' +
           '<div class="bar-track"><div class="bar-fill' + (coral ? ' coral' : '') + '" data-width="' + width + '"></div></div>' +
@@ -273,25 +294,31 @@
     });
   }
 
-  function setUpdated(){
-    var now = new Date();
-    updatedEl.innerHTML = '<span class="dot"></span> Updated ' +
-      now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  }
-
-  function load(){
-    fetch('/api/dashboard-metrics')
-      .then(function(r){
-        if (!r.ok) throw new Error('bad response');
-        return r.json();
-      })
-      .then(function(data){
-        render(data);
-        setUpdated();
-      })
-      .catch(function(){
-        updatedEl.innerHTML = '<span class="error-note">Couldn\u2019t load metrics — check the API endpoint.</span>';
+  async function load(){
+    if (isLoading) return;
+    isLoading = true;
+    try {
+      var response = await fetch('/api/dashboard-metrics', {
+        signal: AbortSignal.timeout(8000),
       });
+      if (!response.ok) throw new Error('Metrics request failed');
+      var data = await response.json();
+      var generatedAt = new Date(data.generated_at);
+      if (!Number.isFinite(generatedAt.getTime())) throw new Error('Invalid metrics timestamp');
+
+      contentEl.hidden = false;
+      render(data);
+      snapshotEl.hidden = true;
+      hasLiveData = true;
+      updatedEl.textContent = 'Metrics generated ' + generatedAt.toLocaleString();
+    } catch {
+      var message = hasLiveData
+        ? 'Refresh unavailable. Showing the last successful update.'
+        : 'Live metrics unavailable. Showing the published demo snapshot.';
+      if (updatedEl.textContent !== message) updatedEl.textContent = message;
+    } finally {
+      isLoading = false;
+    }
   }
 
   load();
