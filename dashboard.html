@@ -197,7 +197,7 @@
 
   <main class="wrap" id="main-content">
     <h1>Live call metrics</h1>
-    <p class="lede">Aggregate qualification, booking, and duration metrics for the public voice demo.</p>
+    <p class="lede">These figures summarize public demo calls. Test bookings use simulated time slots and do not reserve calendar appointments.</p>
     <p class="updated" id="updated" role="status">Connecting to live metrics…</p>
 
     <div id="content" hidden></div>
@@ -210,7 +210,6 @@
         <div class="stat-card"><p class="stat-value">2</p><p class="stat-label">Test bookings</p></div>
         <div class="stat-card"><p class="stat-value">2m 44s</p><p class="stat-label">Avg call duration</p></div>
       </div>
-      <p class="lede">Booking tests use stubbed calendar slots.</p>
       <a class="back-link" href="https://github.com/rehandesign35/vapi-solar-webhook/blob/4abbaf45b5b9c118b137fe7358c2852a6db018e9/README.md#real-metrics">View the published results</a>
     </section>
   </main>
@@ -230,9 +229,10 @@
     });
   }
 
-  function pct(n){ return Math.round((n || 0) * 100) + '%'; }
+  function pct(n){ return Math.round((n || 0) * 1000) / 10 + '%'; }
 
   function humanize(key){
+    if (key === 'booked') return 'Test booking';
     return key
       .replace(/_/g, ' ')
       .replace(/\b\w/g, function(c){ return c.toUpperCase(); });
@@ -277,7 +277,7 @@
       '<div class="stat-grid">' +
         '<div class="stat-card"><p class="stat-value">' + data.total_calls + '</p><p class="stat-label">Total calls</p></div>' +
         '<div class="stat-card"><p class="stat-value">' + pct(data.qualified_rate) + '</p><p class="stat-label">Qualified rate</p></div>' +
-        '<div class="stat-card"><p class="stat-value">' + pct(data.booking_rate) + '</p><p class="stat-label">Booking rate</p></div>' +
+        '<div class="stat-card"><p class="stat-value">' + pct(data.booking_rate) + '</p><p class="stat-label">Test booking rate</p></div>' +
         '<div class="stat-card"><p class="stat-value">' + formatDuration(data.avg_duration_seconds) + '</p><p class="stat-label">Avg call duration</p></div>' +
       '</div>' +
 

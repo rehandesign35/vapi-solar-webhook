@@ -1,13 +1,12 @@
 # Sam — AI Voice Agent for Solar Lead Recovery
 
-Solar and home-services companies lose a huge share of leads simply because
-nobody calls them back fast enough. Conversion odds collapse if a lead isn't
-contacted within the first few minutes — most companies take hours, some take
-days, and by then the lead has already booked with whoever called first.
+**Sam is a live, inbound AI voice demo for solar lead qualification.**
+Visitors start a call by phone or in their browser. Sam asks about their
+needs, handles objections and offers a simulated booking.
 
-**Sam calls a new lead within seconds of form submission, qualifies them,
-handles the objections that normally kill the deal, and books a real
-appointment — on the call, with no human involved.**
+The [webhook](api/vapi-webhook.js) returns preset time slots and logs a
+selection as a test booking in Supabase. It does not check a live calendar
+or reserve an appointment.
 
 🔗 **Live demo:** https://vapi-solar-webhook.vercel.app/
 📊 **Live call metrics:** https://vapi-solar-webhook.vercel.app/dashboard.html
@@ -34,8 +33,7 @@ live dashboard within seconds.
 2. **Objection handling** — price pushback, "I'm already comparing quotes,"
    "I'm not the decision maker," and "call me back later" each have a distinct
    handling path, not one generic fallback.
-3. **Booking** — if the lead qualifies and is willing, Sam checks calendar
-   availability and books the appointment before the call ends.
+3. **Test booking** — a qualified caller can choose an example appointment time.
 
 A real excerpt from the objection-handling logic:
 
@@ -53,7 +51,7 @@ Lead calls in (phone or browser)
         │
         ▼
    Vapi Assistant  ──── qualification + objection-tree system prompt
-        │                  + function-calling for booking/logging
+        │                  + function-calling for simulated booking and logging
         ▼
 Vercel serverless webhook (api/vapi-webhook.js)
         │
@@ -73,16 +71,16 @@ framework, no build step.
 
 ---
 
-## Real metrics
+## Demo metrics
 
 | Metric | Value |
 |---|---|
 | Total calls | 59 |
 | Qualified calls | 6 |
-| Booked calls | 2 |
+| Test bookings | 2 |
 | Avg call duration | 2 minutes 44 seconds |
 
-These demo totals were published on September 4, 2026. The [dashboard](https://vapi-solar-webhook.vercel.app/dashboard.html) shows current aggregates when available and uses these published totals as a fallback.
+These demo totals were published on September 4, 2026. The [dashboard](https://vapi-solar-webhook.vercel.app/dashboard.html) shows current aggregates when available and uses these dated totals as a fallback. The test booking rate is the share of all demo calls logged with the `booked` outcome.
 
 ---
 
